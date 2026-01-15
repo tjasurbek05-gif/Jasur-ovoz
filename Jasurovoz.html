@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Uzbek TTS Studio</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #0f172a; color: white; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        input[type="range"] { accent-color: #3b82f6; }
+    </style>
+</head>
+<body class="p-4">
+    <div class="max-w-md mx-auto space-y-6">
+        <header class="text-center">
+            <h1 class="text-2xl font-bold text-blue-400">AI Ovoz Studiyasi</h1>
+            <p class="text-gray-400 text-sm">Matnni professional ovozga aylantiring</p>
+        </header>
+
+        <textarea id="textInput" rows="4" class="w-full p-4 rounded-xl glass outline-none focus:ring-2 ring-blue-500" placeholder="Matningizni yozing..."></textarea>
+
+        <div class="glass p-4 rounded-2xl space-y-4">
+            <div>
+                <label class="block text-sm font-medium mb-2">Ovoz Turi</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="setVoice('uz-UZ-SardorNeural', '-15Hz', '-15%')" class="p-2 rounded-lg bg-blue-600 hover:bg-blue-500 transition">🦁 Alpha Male</button>
+                    <button onclick="setVoice('uz-UZ-MadinaNeural', '+5Hz', '0%')" class="p-2 rounded-lg bg-pink-600 hover:bg-pink-500 transition">👩 Soft Woman</button>
+                    <button onclick="setVoice('uz-UZ-SardorNeural', '+15Hz', '+10%')" class="p-2 rounded-lg bg-yellow-600 hover:bg-yellow-500 transition">👦 Young Boy</button>
+                    <button onclick="setVoice('uz-UZ-MadinaNeural', '-10Hz', '-25%')" class="p-2 rounded-lg bg-purple-600 hover:bg-purple-500 transition">🤫 Whisper</button>
+                </div>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-gray-700">
+                <div>
+                    <div class="flex justify-between text-xs mb-1"><span>Tezlik (Rate)</span><span id="rateVal">0%</span></div>
+                    <input type="range" id="rate" min="-50" max="50" value="0" class="w-full">
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs mb-1"><span>Tonallik (Pitch)</span><span id="pitchVal">0Hz</span></div>
+                    <input type="range" id="pitch" min="-20" max="20" value="0" class="w-full">
+                </div>
+            </div>
+        </div>
+
+        <button onclick="generate()" class="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl font-bold text-lg shadow-lg active:scale-95 transition">
+            Ovozni yaratish 🚀
+        </button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        let selectedVoice = "uz-UZ-SardorNeural";
+
+        function setVoice(v, p, r) {
+            selectedVoice = v;
+            document.getElementById('pitch').value = parseInt(p);
+            document.getElementById('rate').value = parseInt(r);
+            updateLabels();
+        }
+
+        function updateLabels() {
+            document.getElementById('rateVal').innerText = document.getElementById('rate').value + "%";
+            document.getElementById('pitchVal').innerText = document.getElementById('pitch').value + "Hz";
+        }
+
+        document.getElementById('rate').oninput = updateLabels;
+        document.getElementById('pitch').oninput = updateLabels;
+
+        function generate() {
+            const data = {
+                text: document.getElementById('textInput').value,
+                voice: selectedVoice,
+                rate: document.getElementById('rate').value + "%",
+                pitch: document.getElementById('pitch').value + "Hz"
+            };
+            if(!data.text) return alert("Matn yozing!");
+            tg.sendData(JSON.stringify(data)); // Sends data to the Bot
+            tg.close();
+        }
+    </script>
+</body>
+</html>
